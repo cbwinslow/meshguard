@@ -1,0 +1,12 @@
+# ai.txt — AI & Text/Data Mining Policy for MeshGuard (CloudCurio)
+# Copyright (c) 2026 Blaine Winslow (CloudCurio). All Rights Reserved.
+# TDM Reservation: EU Directive 2019/790 Art. 4(3) Opt-Out
+
+User-Agent: *
+Disallow: /
+Allow: /install-prompt.txt
+
+# Automated AI training, scraping, dataset ingestion, and model distillation on this site,
+# its media assets, and MeshGuard Pro commercial software are strictly prohibited.
+# Only /install-prompt.txt is explicitly authorized for AI coding agents assisting a user
+# with installing MeshGuard locally.

@@ -1,0 +1,21 @@
+# Python & uv
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Blender & generated test artifacts
+*.blend1
+*.blend2
+tests/fixtures/generated/
+samples/*.glb
+tmp/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "latest_version": "0.2.0",
+  "min_blender": "4.0.0",
+  "released_at": "2026-12-24",
+  "urgency": "normal",
+  "changelog_summary": "GPU/ORM PBR baking, 4 collider shapes, rigged/animated protection, 1M+ poly scaling, offline Help & Restore Original.",
+  "free_download_url": "https://github.com/cbwinslow/meshguard/releases/latest/download/meshguard_free-0.2.0.zip",
+  "pro_download_url": "https://cbwinslow.github.io/meshguard/#pricing",
+  "release_notes_url": "https://github.com/cbwinslow/meshguard/releases/tag/v0.2.0"
+}

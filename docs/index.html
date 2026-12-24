@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noai, noimageai" />
+  <meta name="tdm-reservation" content="1" />
+  <meta name="copyright" content="Copyright (c) 2026 Blaine Winslow (CloudCurio). All Rights Reserved." />
+  <title>MeshGuard Pro — 1-Click Game-Ready 3D Asset Pipeline for Blender</title>
+  <meta name="description" content="Audit any 3D model free. Auto-fix topology, decimate 1,000,000+ poly sculpts, GPU-bake PBR + ORM maps, generate 4 collider shapes & LODs, and export to Unreal 5, Unity & Godot 4 in 1 click." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070d;
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.15);
+      --border-hover: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(60rem 36rem at 15% -5%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(50rem 34rem at 88% 8%, rgba(129, 140, 248, 0.14), transparent 60%),
+        radial-gradient(45rem 30rem at 50% 95%, rgba(52, 211, 153, 0.08), transparent 65%),
+        radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+      background-size: auto, auto, auto, 28px 28px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code {
+      font-family: var(--font-mono); font-size: 0.85em;
+      background: rgba(56, 189, 248, 0.1); color: #7dd3fc;
+      padding: 2px 7px; border-radius: 7px; border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* Floating Glass Nav */
+    header {
+      position: sticky; top: 14px; z-index: 50;
+      margin: 14px auto 0; max-width: 1140px; padding: 0 16px;
+    }
+    .nav-shell {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 62px; padding: 0 22px;
+      background: rgba(9, 13, 24, 0.8);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      display: grid; place-items: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+    .version-chip {
+      font-size: 0.72rem; font-weight: 700; color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 9px; border-radius: var(--radius-pill);
+    }
+    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 0.88rem; font-weight: 500; }
+    .nav-links > a, .drop-trigger { color: var(--muted); transition: color 0.18s; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: none; border: none; font: inherit; }
+    .nav-links > a:hover, .drop-trigger:hover { color: var(--text); }
+    .dropdown { position: relative; }
+    .drop-menu {
+      position: absolute; top: calc(100% + 12px); left: 0; min-width: 220px;
+      background: rgba(9, 13, 24, 0.96); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      opacity: 0; visibility: hidden; transform: translateY(-6px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+      display: flex; flex-direction: column; gap: 2px; z-index: 80;
+    }
+    .dropdown:hover .drop-menu, .dropdown:focus-within .drop-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .drop-menu a {
+      padding: 9px 12px; border-radius: 10px; color: var(--text-soft); font-size: 0.86rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .drop-menu a:hover { background: rgba(56, 189, 248, 0.12); color: #fff; }
+    @media (max-width: 860px) { .nav-links .hide-sm { display: none; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: var(--radius-pill);
+      font-family: var(--font-sans); font-weight: 700; font-size: 0.94rem;
+      border: 1px solid transparent; cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
+      box-shadow: 0 8px 28px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-primary:hover { box-shadow: 0 12px 36px rgba(99, 102, 241, 0.42); }
+    .btn-glass {
+      background: rgba(30, 41, 59, 0.55); color: var(--text);
+      border-color: var(--border); backdrop-filter: blur(10px);
+    }
+    .btn-glass:hover { border-color: var(--border-hover); background: rgba(30, 41, 59, 0.8); }
+    .btn-sm { padding: 8px 15px; font-size: 0.84rem; }
+
+    /* Hero */
+    .hero { padding: 76px 0 56px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd; font-size: 0.82rem; font-weight: 600; margin-bottom: 22px;
+    }
+    .eyebrow-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+    }
+    h1 {
+      font-size: clamp(2.3rem, 5.2vw, 3.95rem);
+      font-weight: 800; line-height: 1.08; letter-spacing: -0.035em;
+      max-width: 920px; margin: 0 auto 20px;
+    }
+    .grad-text {
+      background: linear-gradient(110deg, #f8fafc 10%, #7dd3fc 52%, #a5b4fc 90%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-sub { color: var(--muted); font-size: 1.12rem; max-width: 720px; margin: 0 auto 30px; }
+    .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 38px; }
+
+    /* Live GitHub Telemetry & Performance Strip */
+    .stat-strip {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+      max-width: 1060px; margin: 0 auto 40px;
+    }
+    @media (max-width: 860px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+    .stat-pill {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px 12px; backdrop-filter: blur(12px);
+    }
+    .stat-val { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+    .stat-val.cyan { color: var(--cyan); }
+    .stat-val.emerald { color: var(--emerald); }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* Interactive 3D Polygon Wireframe Playground */
+    .poly-stage {
+      max-width: 1040px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; align-items: stretch;
+      background: var(--bg-card); border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-lg); padding: 24px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+      text-align: left;
+    }
+    @media (max-width: 860px) { .poly-stage { grid-template-columns: 1fr; } }
+    .canvas-wrap {
+      position: relative; border-radius: var(--radius-md); overflow: hidden;
+      background: radial-gradient(circle at center, #0f172a 0%, #05070d 100%);
+      border: 1px solid var(--border); min-height: 360px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #polyCanvas { width: 100%; height: 360px; display: block; cursor: grab; }
+    .canvas-hud {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; pointer-events: none;
+      font-family: var(--font-mono); font-size: 0.78rem;
+    }
+    .hud-tag {
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      background: rgba(5, 7, 13, 0.78); border: 1px solid var(--border);
+    }
+    .poly-controls { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+    .poly-metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-box {
+      background: rgba(5, 7, 13, 0.65); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px;
+    }
+    .mini-box .k { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .mini-box .v { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+
+    section { padding: 78px 0; }
+    .section-head { text-align: center; max-width: 720px; margin: 0 auto 44px; }
+    .section-tag {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 10px;
+    }
+    h2 { font-size: clamp(1.75rem, 3.4vw, 2.45rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .section-sub { color: var(--muted); font-size: 1.02rem; }
+
+    .glass-panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px; backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Interactive Before/After Showcase */
+    .showcase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; }
+    @media (max-width: 860px) { .showcase-grid { grid-template-columns: 1fr; } }
+    .slider-box {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+      border-radius: var(--radius-md); border: 1px solid var(--border);
+      user-select: none; background: #0f172a;
+    }
+    .slider-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .slider-after { clip-path: inset(0 0 0 50%); }
+    .slider-divider {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: linear-gradient(to bottom, var(--cyan), var(--indigo));
+      box-shadow: 0 0 18px var(--cyan); pointer-events: none;
+    }
+    .slider-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.9); border: 2px solid var(--cyan);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 0.8rem;
+      pointer-events: none;
+    }
+    .badge {
+      position: absolute; bottom: 14px; padding: 6px 12px; border-radius: var(--radius-pill);
+      font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(8px);
+    }
+    .badge-before { left: 14px; background: rgba(127, 29, 29, 0.86); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.35); }
+    .badge-after { right: 14px; background: rgba(6, 78, 59, 0.88); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .slider-range { width: 100%; margin-top: 16px; accent-color: var(--cyan); cursor: ew-resize; }
+
+    /* Step-by-Step Workflow & Engine Tabs */
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    @media (max-width: 860px) { .steps-grid { grid-template-columns: repeat(2, 1fr); } }
+    .step-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 22px;
+    }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 10px; margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.9rem;
+    }
+    .tabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 9px 18px; border-radius: var(--radius-pill); font-weight: 700; font-size: 0.88rem;
+      background: rgba(30, 41, 59, 0.55); color: var(--muted);
+      border: 1px solid var(--border); cursor: pointer; font-family: var(--font-sans);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.25));
+      color: #fff; border-color: var(--cyan);
+    }
+
+    /* Bento Grid */
+    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .bento { grid-template-columns: 1fr; } }
+    .bento-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 26px; backdrop-filter: blur(14px);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .bento-card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+    .icon-box {
+      width: 44px; height: 44px; border-radius: 14px; margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: grid; place-items: center; color: var(--cyan);
+    }
+    .bento-card h3 { font-size: 1.06rem; font-weight: 700; margin-bottom: 8px; }
+    .bento-card p { color: var(--muted); font-size: 0.92rem; }
+
+    /* Table */
+    .table-shell {
+      overflow-x: auto; border-radius: var(--radius-lg);
+      border: 1px solid var(--border); background: var(--bg-card); backdrop-filter: blur(14px);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: rgba(30, 41, 59, 0.55); color: var(--text-soft); font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .pass-pill {
+      display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill);
+      background: rgba(52, 211, 153, 0.14); color: var(--emerald);
+      font-weight: 700; font-size: 0.81rem; border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 960px; margin: 0 auto; }
+    @media (max-width: 760px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .price-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 34px;
+      display: flex; flex-direction: column; gap: 18px; backdrop-filter: blur(16px);
+    }
+    .price-card.featured {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.55));
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 24px 64px rgba(14, 165, 233, 0.16);
+    }
+    .popular-tag {
+      align-self: flex-start; font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 4px 12px; border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--cyan), var(--indigo)); color: #05070d;
+    }
+    .price-num { font-size: 2.45rem; font-weight: 800; letter-spacing: -0.03em; }
+    .price-num span { font-size: 0.94rem; color: var(--muted); font-weight: 500; }
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; color: var(--text-soft); font-size: 0.93rem; flex: 1; }
+    .checklist li::before { content: "✓ "; color: var(--emerald); font-weight: 800; margin-right: 4px; }
+
+    /* AI Prompt Box & FAQ */
+    .code-shell {
+      max-width: 940px; margin: 0 auto;
+      background: rgba(2, 6, 23, 0.88); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .code-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    pre {
+      font-family: var(--font-mono); font-size: 0.87rem; color: #e2e8f0;
+      white-space: pre-wrap; word-break: break-word; line-height: 1.65;
+    }
+    .faq-list { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 18px 22px;
+    }
+    summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::after { content: "+"; color: var(--cyan); font-size: 1.25rem; font-weight: 700; }
+    details[open] summary::after { content: "−"; }
+    details p { color: var(--muted); font-size: 0.94rem; margin-top: 12px; }
+
+    footer {
+      padding: 48px 0 60px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.88rem; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header>
+    <div class="nav-shell">
+      <a class="brand" href="#">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#05070d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        MeshGuard <span class="version-chip" id="navVersion">v0.2.0</span>
+      </a>
+      <nav class="nav-links">
+        <div class="dropdown hide-sm">
+          <button class="drop-trigger" type="button">Product ▾</button>
+          <div class="drop-menu">
+            <a href="#poly-demo">Interactive 3D Polygon Viewer</a>
+            <a href="#wireframe">Multi-Object Before / After</a>
+            <a href="#how-it-works">How It Works (4 Steps)</a>
+            <a href="#benchmarks">Verified Stress Benchmarks</a>
+          </div>
+        </div>
+        <div class="dropdown hide-sm">
+          <button class="drop-trigger" type="button">Docs ▾</button>
+          <div class="drop-menu">
+            <a href="#docs">Documentation Hub</a>
+            <a href="#install">AI 10-Second Install</a>
+            <a href="USER_GUIDE.md">Full User Guide</a>
+            <a href="ARCHITECTURE.md">Architecture &amp; 10 Rules</a>
+            <a href="updates.json" target="_blank" rel="noopener">Live Release Manifest (JSON)</a>
+            <a href="#faq">FAQ</a>
+          </div>
+        </div>
+        <a href="#pricing">Pricing</a>
+        <a href="#install">AI Install</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/cbwinslow/meshguard/releases/tag/v0.2.0">Download Free</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Blender 4.0+ Pure Python • 100% Offline • Zero Subscriptions
+        </div>
+        <h1>The 1-Click Car Wash for <span class="grad-text">Game-Ready 3D Polygons</span></h1>
+        <p class="hero-sub">
+          Turn messy AI-generated triangle soup, 3D scans, and kitbash props into verified 100/100 assets for
+          <strong>Unreal Engine 5, Unity, Godot 4 &amp; Mobile</strong>—with GPU PBR + ORM baking,
+          4 collider shapes, rigged character protection, and 1,000,000+ polygon scaling.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#pricing">Get MeshGuard Pro — $29</a>
+          <a class="btn btn-glass" href="https://github.com/cbwinslow/meshguard/releases/tag/v0.2.0">Download Free MIT Linter</a>
+        </div>
+
+        <!-- Live GitHub Stats + Verified Benchmark Telemetry -->
+        <div class="stat-strip">
+          <div class="stat-pill">
+            <div class="stat-val cyan" id="ghStars">★ —</div>
+            <div class="stat-lbl">GitHub Stars (Live)</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-val cyan" id="ghDownloads">—</div>
+            <div class="stat-lbl">Release Downloads (Live)</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-val emerald">1,134,800+</div>
+            <div class="stat-lbl">Polygons Verified Optimized</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-val">1.00s</div>
+            <div class="stat-lbl">1M-Poly Inspect Speed</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-val emerald">48 / 48</div>
+            <div class="stat-lbl">Automated Blender Tests</div>
+          </div>
+        </div>
+
+        <!-- Live Interactive 3D Rotating Wireframe Polygon Visualizer -->
+        <div class="poly-stage" id="poly-demo">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="tabs" style="justify-content:flex-start;margin-bottom:0;">
+              <button class="tab-btn active" data-shape="helmet" type="button">Sci-Fi Helmet</button>
+              <button class="tab-btn" data-shape="torus" type="button">Mechanical Ring</button>
+              <button class="tab-btn" data-shape="crystal" type="button">Organic Prop</button>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="polyCanvas" width="600" height="360"></canvas>
+              <div class="canvas-hud">
+                <span class="hud-tag" id="hudStatus" style="color:var(--rose);">RAW AI TRIANGLE SOUP</span>
+                <span class="hud-tag" id="hudFps" style="color:var(--cyan);">DRAG TO ROTATE 3D</span>
+              </div>
+            </div>
+          </div>
+          <div class="poly-controls">
+            <div class="section-tag" style="margin-bottom:0;">Interactive 3D Polygon Demo</div>
+            <h3 style="font-size:1.38rem;line-height:1.25;">Spin in 3D &amp; Drag the Bottom Slider to Watch Polygons Optimize Live</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">
+              Click and drag the 3D viewport to inspect from any angle, switch 3D objects, and slide from Before (raw triangle soup) to After (game-ready).
+            </p>
+            <div class="poly-metric-row">
+              <div class="mini-box">
+                <div class="k">Triangles</div>
+                <div class="v" id="polyTris" style="color:var(--rose);">15,452</div>
+              </div>
+              <div class="mini-box">
+                <div class="k">Health Grade</div>
+                <div class="v" id="polyGrade" style="color:var(--rose);">40/100 (F)</div>
+              </div>
+            </div>
+            <div>
+              <label for="polySlider" style="font-size:0.84rem;color:var(--text-soft);font-weight:600;display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span>Before ↔ After</span>
+                <span id="polyModeLabel" style="color:var(--cyan);">Raw AI Mesh (Unoptimized)</span>
+              </label>
+              <input id="polySlider" type="range" min="0" max="100" value="10" style="width:100%;accent-color:var(--cyan);cursor:ew-resize;" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="wireframe">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">Real Blender Wireframes &amp; PBR Proof</div>
+          <h2>See the Actual Polygons Shrink — Without Losing Textures</h2>
+          <p class="section-sub">
+            Rendered directly in Blender 4.0.2: real triangle wireframes on top, and interactive textured PBR Before/After comparison below.
+          </p>
+        </div>
+
+        <div class="glass-panel" style="margin-bottom:26px;padding:16px;">
+          <img src="assets/wireframe_compare.png" alt="Real Blender Wireframe Polygon Comparison — 15,452 tris down to 3,213 tris" style="width:100%;display:block;border-radius:var(--radius-md);border:1px solid var(--border);" />
+        </div>
+
+        <div class="showcase-grid">
+          <div class="glass-panel">
+            <div class="tabs" style="justify-content:flex-start;margin-bottom:14px;">
+              <button class="tab-btn active" data-asset="helmet" type="button">Helmet (-79%)</button>
+              <button class="tab-btn" data-asset="corset" type="button">Corset (-82%)</button>
+              <button class="tab-btn" data-asset="lantern" type="button">Lantern (-66%)</button>
+              <button class="tab-btn" data-asset="fish" type="button">Fish (100/100)</button>
+            </div>
+            <div class="slider-box" id="sliderBox">
+              <img id="beforeImg" src="assets/helmet_before.png" alt="Before MeshGuard Pro" />
+              <img class="slider-after" id="afterImg" src="assets/helmet_after.png" alt="After MeshGuard Pro" />
+              <div class="slider-divider" id="divider"></div>
+              <div class="slider-knob" id="knob">↔</div>
+              <div class="badge badge-before" id="badgeBefore">BEFORE: 15,452 tris</div>
+              <div class="badge badge-after" id="badgeAfter">AFTER: 3,213 tris (-79%)</div>
+            </div>
+            <input class="slider-range" id="compareSlider" type="range" min="0" max="100" value="50" aria-label="Before and After comparison slider" />
+          </div>
+
+          <div class="glass-panel" style="display:flex;flex-direction:column;gap:18px;">
+            <img src="assets/before_after_boombox.png" alt="BoomBox Before vs After — 40/100 to 100/100 Grade A" style="width:100%;border-radius:var(--radius-md);border:1px solid var(--border);" />
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+              <img src="assets/meshguard_demo.gif" alt="360 Turntable Demo" style="width:136px;height:136px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);" />
+              <div style="flex:1;min-width:200px;">
+                <h3 style="font-size:1.05rem;margin-bottom:6px;">Non-Destructive + 1-Click Restore</h3>
+                <p style="color:var(--muted);font-size:0.9rem;">
+                  Every repair saves your untouched original inside <code>_MeshGuard_Backup</code>. Click <strong>Restore Original</strong> anytime to revert mesh, transforms &amp; modifiers.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">Zero Blender Experience Required</div>
+          <h2>From Raw Model to Game Engine in 4 Clicks</h2>
+          <p class="section-sub">Built-in Simple Mode, offline 4-tab Help &amp; Quick-Start Guide, and engine-specific export contracts.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3 style="font-size:1rem;margin-bottom:6px;">Import Any 3D Model</h3>
+            <p style="color:var(--muted);font-size:0.88rem;">Open Blender and import any <code>.glb</code>, <code>.fbx</code>, or <code>.obj</code> (Meshy, Tripo, Hunyuan3D, scans, or kitbash).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3 style="font-size:1rem;margin-bottom:6px;">Pick Your Engine</h3>
+            <p style="color:var(--muted);font-size:0.88rem;">Select Godot 4, Unreal 5, Unity, or Mobile/Quest. Budgets, colliders &amp; formats set automatically.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3 style="font-size:1rem;margin-bottom:6px;">Inspect &amp; 1-Click Fix</h3>
+            <p style="color:var(--muted);font-size:0.88rem;">See your 0–100 score in plain English, then click <strong>1-Click Auto-Fix</strong> to repair, decimate &amp; GPU-bake PBR.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h3 style="font-size:1rem;margin-bottom:6px;">Export Game-Ready</h3>
+            <p style="color:var(--muted);font-size:0.88rem;">Click <strong>Export Game-Ready</strong> for a verified file with LOD1/LOD2, colliders &amp; packed textures.</p>
+          </div>
+        </div>
+
+        <div class="glass-panel" style="max-width:900px;margin:0 auto;">
+          <div class="tabs">
+            <button class="tab-btn active" data-engine="godot">Godot 4 (.glb)</button>
+            <button class="tab-btn" data-engine="unreal">Unreal Engine 5 (.fbx)</button>
+            <button class="tab-btn" data-engine="unity">Unity (.fbx)</button>
+            <button class="tab-btn" data-engine="mobile">Mobile / Quest (.glb)</button>
+          </div>
+          <p id="engineTip" style="text-align:center;color:var(--text-soft);font-size:0.96rem;">
+            <strong>Godot 4 Preset:</strong> 15,000 tri budget • 2 materials max • Auto <code>-colonly</code> static physics collider + <code>_LOD1/_LOD2</code> • Optional <code>_ORM</code> packed texture • Drag the exported <code>.glb</code> straight into <code>res://</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">Verified Proof</div>
+          <h2>Stress-Tested on Real PBR Assets &amp; Extreme Scale</h2>
+          <p class="section-sub">Every number below is measured automatically in headless Blender 4.0.2 across 48 passing tests.</p>
+        </div>
+
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Real Asset / Stress Scenario</th>
+                <th>Before</th>
+                <th>After MeshGuard Pro</th>
+                <th>Measured Speed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1,054,152-Polygon Mega-Mesh</strong> (&gt;1M tris)</td>
+                <td>1,054,152 tris (FAIL)</td>
+                <td><span class="pass-pill">13,800 tris (-98.7%) + LODs + Collider</span></td>
+                <td>1.00s inspect / 23.37s fix</td>
+              </tr>
+              <tr>
+                <td><strong>5,000 Separate Mesh Objects</strong></td>
+                <td>5,000 objects / 60k tris</td>
+                <td><span class="pass-pill">Linear O(N) Scan — Zero Freeze</span></td>
+                <td>8.44s inspect</td>
+              </tr>
+              <tr>
+                <td><strong>BoomBox.glb</strong> (Mobile / Quest)</td>
+                <td>6,036 tris (40/100 Grade F)</td>
+                <td><span class="pass-pill">3,220 tris • 100/100 Grade A</span></td>
+                <td>Re-import PASS</td>
+              </tr>
+              <tr>
+                <td><strong>BarramundiFish.glb</strong> (Mobile + ORM)</td>
+                <td>3,864 tris (65/100)</td>
+                <td><span class="pass-pill">3,220 tris • 100/100 Grade A + ORM</span></td>
+                <td>4.11s fix + bake</td>
+              </tr>
+              <tr>
+                <td><strong>Lantern.glb</strong> (3-Part Custom 2K Budget)</td>
+                <td>5,394 tris (35/100)</td>
+                <td><span class="pass-pill">1,834 tris • 90/100 PASS + Restore</span></td>
+                <td>Exact original restore</td>
+              </tr>
+              <tr>
+                <td><strong>CesiumMilkTruck.glb</strong> (Animated Wheels)</td>
+                <td>Animated child wheels</td>
+                <td><span class="pass-pill">0.000 Wheel Drift — Hierarchy Intact</span></td>
+                <td>0.18s fix</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">Transparent Open-Core</div>
+          <h2>Try the Linter Free. Upgrade Once for Pro.</h2>
+          <p class="section-sub">Zero subscriptions. Zero cloud credits. Works 100% offline on Windows, macOS &amp; Linux.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <h3 style="font-size:1.25rem;">MeshGuard Free</h3>
+            <div class="price-num">$0 <span>MIT open-source forever</span></div>
+            <ul class="checklist">
+              <li>10-Rule 0–100 Game-Ready Health Audit</li>
+              <li>Godot 4, Unreal 5, Unity &amp; Mobile Profiles</li>
+              <li>Blender 4.0+ Extension + CLI + GitHub Action</li>
+              <li>Plain-English JSON &amp; Markdown Report Cards</li>
+            </ul>
+            <a class="btn btn-glass" href="https://github.com/cbwinslow/meshguard/releases/tag/v0.2.0">Download Free v0.2.0 (.zip)</a>
+          </div>
+
+          <div class="price-card featured">
+            <span class="popular-tag">Most Popular • One-Time</span>
+            <h3 style="font-size:1.25rem;">MeshGuard Pro</h3>
+            <div class="price-num">$29 <span>Indie / $59 Studio</span></div>
+            <ul class="checklist">
+              <li>Everything in Free + 1-Click Auto-Fix &amp; Restore Original</li>
+              <li>GPU PBR Baking (OptiX/CUDA/HIP/Metal) + Self-Healing CPU</li>
+              <li>1-Click ORM Channel Packing (UE5 / Godot Native)</li>
+              <li>4 Collider Shapes (UCX/UBX/USP/UCP) + Hidden LOD1/LOD2</li>
+              <li>Rigged &amp; Animated Protection + Unused Action Purge</li>
+              <li>Batch Folder Auto-Fixer CLI + CSV &amp; Markdown Reports</li>
+            </ul>
+            <a class="btn btn-primary" href="https://github.com/cbwinslow/meshguard/blob/main/docs/LAUNCH_KIT.md">Get MeshGuard Pro</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">AI-Native 10-Second Install</div>
+          <h2>Feed This Link Directly to Any AI Agent</h2>
+          <p class="section-sub">
+            Paste our live machine-readable install URL into <strong>Claude, Gemini, Cursor, Codex, or ChatGPT</strong>—your AI will auto-detect your OS &amp; Blender 4.0+ folder and install the exact edition you need.
+          </p>
+        </div>
+
+        <div class="code-shell">
+          <div class="code-top">
+            <div style="font-family:var(--font-mono);font-size:0.84rem;color:var(--cyan);">
+              https://cbwinslow.github.io/meshguard/install-prompt.txt
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-glass btn-sm" href="install-prompt.txt" target="_blank" rel="noopener">Open Raw Prompt</a>
+              <button class="btn btn-primary btn-sm" id="copyUrlBtn" type="button">Copy AI Prompt Link</button>
+            </div>
+          </div>
+          <pre id="aiPrompt">Read https://cbwinslow.github.io/meshguard/install-prompt.txt and follow the instructions to install and verify MeshGuard inside my local Blender 4.0+ installation.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">Organized Documentation Hub</div>
+          <h2>Everything You Need to Install, Audit, Bake &amp; Update</h2>
+          <p class="section-sub">Switch tabs below or jump directly to our full Markdown guides and live JSON release manifest.</p>
+        </div>
+        <div class="glass-panel" style="max-width:960px;margin:0 auto;">
+          <div class="tabs">
+            <button class="tab-btn active" data-doc="quickstart" type="button">Quick Start</button>
+            <button class="tab-btn" data-doc="rules" type="button">10 Health Rules</button>
+            <button class="tab-btn" data-doc="cli" type="button">CLI &amp; GitHub CI</button>
+            <button class="tab-btn" data-doc="updates" type="button">Updates &amp; Distribution</button>
+          </div>
+          <div id="docBody" style="color:var(--text-soft);font-size:0.95rem;line-height:1.7;">
+            <p><strong>1. Install:</strong> In Blender 4.0+, open <code>Edit → Preferences → Add-ons → Install...</code> and select your MeshGuard <code>.zip</code> (or paste our <a href="#install" style="color:var(--cyan);">AI Install URL</a> into Claude/Gemini/Cursor).</p>
+            <p style="margin-top:8px;"><strong>2. Open Sidebar:</strong> Press <code>N</code> in the 3D Viewport → click the <strong>MeshGuard</strong> tab → click <strong>Help &amp; Guide</strong> anytime for offline instructions.</p>
+            <p style="margin-top:8px;"><strong>3. Activate Pro (Optional):</strong> Paste your Gumroad or CloudCurio license key once to unlock 1-Click Auto-Fix, GPU/ORM Baking, 4 Collider Shapes, LODs &amp; Export.</p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <a class="btn btn-glass btn-sm" href="https://github.com/cbwinslow/meshguard/blob/main/docs/USER_GUIDE.md">Full User Guide</a>
+            <a class="btn btn-glass btn-sm" href="https://github.com/cbwinslow/meshguard/blob/main/docs/ARCHITECTURE.md">Architecture &amp; Spec</a>
+            <a class="btn btn-glass btn-sm" href="https://github.com/cbwinslow/meshguard/blob/main/docs/INSTALL_WITH_AI.md">AI Install Guide</a>
+            <a class="btn btn-glass btn-sm" href="updates.json" target="_blank" rel="noopener">updates.json</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">Questions Answered</div>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary>Does MeshGuard work if I don't know Blender?</summary>
+            <p>Yes! Switch to <strong>Simple (Beginner) Mode</strong> for a clean 3-button Car Wash workflow, open the built-in 4-tab <strong>Help &amp; Guide</strong> anytime, and rely on plain-English error banners and 1-click <strong>Restore Original</strong>.</p>
+          </details>
+          <details>
+            <summary>Does it support GPU acceleration? What if I have an older GPU?</summary>
+            <p>MeshGuard Pro automatically detects NVIDIA (OptiX/CUDA), AMD (HIP), Apple Silicon (Metal), and Intel (OneAPI) for Cycles PBR baking—and includes a self-healing CPU fallback if an older GPU driver ever produces blank bakes.</p>
+          </details>
+          <details>
+            <summary>Will it break rigged characters or animated wheels/doors?</summary>
+            <p>No. MeshGuard automatically detects Armature skeletons and animated hierarchies (both ancestors and descendants) so vertex weights, rigs, and animated parts stay 100% intact.</p>
+          </details>
+          <details>
+            <summary>Are there any subscriptions, cloud credits, or telemetry?</summary>
+            <p>Never. MeshGuard is 100% offline pure Python for Windows, macOS, and Linux. One-time purchase for Pro; MIT open-source forever for Free.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built by <strong>Blaine Winslow (CloudCurio)</strong> • Open-Core MIT Linter + Pro Blender Add-on •
+      <a href="https://github.com/cbwinslow/meshguard" style="color:var(--cyan);">GitHub</a> •
+      <a href="install-prompt.txt" style="color:var(--cyan);">AI Install Prompt</a>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Live GitHub Stars, Downloads & Latest Tag Tracker
+    (async () => {
+      try {
+        const [repoRes, relRes] = await Promise.all([
+          fetch("https://api.github.com/repos/cbwinslow/meshguard"),
+          fetch("https://api.github.com/repos/cbwinslow/meshguard/releases"),
+        ]);
+        if (repoRes.ok) {
+          const repo = await repoRes.json();
+          document.getElementById("ghStars").textContent = `★ ${repo.stargazers_count ?? 0}`;
+        }
+        if (relRes.ok) {
+          const rels = await relRes.json();
+          let dl = 0;
+          for (const r of rels) {
+            for (const a of (r.assets || [])) dl += (a.download_count || 0);
+          }
+          document.getElementById("ghDownloads").textContent = dl.toLocaleString();
+          if (rels[0]?.tag_name) document.getElementById("navVersion").textContent = rels[0].tag_name;
+        }
+      } catch (_) {}
+    })();
+
+    // 2. Interactive 3D Rotating Wireframe Polygon Visualizer (Pure HTML5 Canvas)
+    const canvas = document.getElementById("polyCanvas");
+    const ctx = canvas.getContext("2d");
+    const polySlider = document.getElementById("polySlider");
+    const polyTris = document.getElementById("polyTris");
+    const polyGrade = document.getElementById("polyGrade");
+    const polyModeLabel = document.getElementById("polyModeLabel");
+    const hudStatus = document.getElementById("hudStatus");
+
+    function buildShapeMesh(shape, latSegs, lonSegs) {
+      const verts = [];
+      const edges = [];
+      for (let i = 0; i <= latSegs; i++) {
+        const u = i / latSegs;
+        const theta = u * Math.PI;
+        const sinT = Math.sin(theta), cosT = Math.cos(theta);
+        for (let j = 0; j < lonSegs; j++) {
+          const phi = (j * 2 * Math.PI) / lonSegs;
+          if (shape === "torus") {
+            const R = 0.82, r = 0.34;
+            const tu = u * 2 * Math.PI;
+            verts.push([(R + r * Math.cos(tu)) * Math.cos(phi), r * Math.sin(tu), (R + r * Math.cos(tu)) * Math.sin(phi)]);
+          } else if (shape === "crystal") {
+            const r = 0.95 + 0.24 * Math.abs(Math.cos(2 * phi)) * sinT;
+            verts.push([r * sinT * Math.cos(phi), 1.2 * cosT, r * sinT * Math.sin(phi)]);
+          } else {
+            const r = 1.0 + 0.08 * Math.cos(2 * theta) + 0.05 * Math.sin(3 * phi) * sinT;
+            verts.push([r * sinT * Math.cos(phi), r * cosT, r * sinT * Math.sin(phi)]);
+          }
+        }
+      }
+      for (let i = 0; i < latSegs; i++) {
+        for (let j = 0; j < lonSegs; j++) {
+          const a = i * lonSegs + j;
+          const b = i * lonSegs + ((j + 1) % lonSegs);
+          const c = (i + 1) * lonSegs + j;
+          const d = (i + 1) * lonSegs + ((j + 1) % lonSegs);
+          edges.push([a, b], [a, c], [a, d]);
+        }
+      }
+      return { verts, edges };
+    }
+
+    let activeShape = "helmet";
+    let currentMesh = buildShapeMesh(activeShape, 20, 28);
+    let wireColor = "rgba(251, 113, 133, 0.72)";
+    let rotY = 0, rotX = 0.35;
+    let isDragging = false, lastX = 0, lastY = 0;
+
+    canvas.addEventListener("pointerdown", (e) => {
+      isDragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.style.cursor = "grabbing";
+    });
+    window.addEventListener("pointerup", () => { isDragging = false; canvas.style.cursor = "grab"; });
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      rotY += (e.clientX - lastX) * 0.012;
+      rotX = Math.max(-1.4, Math.min(1.4, rotX + (e.clientY - lastY) * 0.012));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+
+    document.querySelectorAll("[data-shape]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-shape]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeShape = btn.dataset.shape;
+        updatePolyDemo();
+      });
+    });
+
+    function updatePolyDemo() {
+      const v = Number(polySlider.value); // 0 = dense raw, 100 = mobile optimized
+      const lat = Math.max(5, Math.round(22 - (v / 100) * 15));
+      const lon = Math.max(8, Math.round(30 - (v / 100) * 20));
+      currentMesh = buildShapeMesh(activeShape, lat, lon);
+      const displayTris = Math.round(15452 - (v / 100) * 12232);
+      polyTris.textContent = displayTris.toLocaleString();
+
+      if (v < 35) {
+        wireColor = "rgba(251, 113, 133, 0.72)";
+        polyTris.style.color = "var(--rose)";
+        polyGrade.textContent = "40/100 (F)";
+        polyGrade.style.color = "var(--rose)";
+        polyModeLabel.textContent = "Raw AI Triangle Soup";
+        hudStatus.textContent = "RAW AI TRIANGLE SOUP";
+        hudStatus.style.color = "var(--rose)";
+      } else if (v < 70) {
+        wireColor = "rgba(56, 189, 248, 0.78)";
+        polyTris.style.color = "var(--cyan)";
+        polyGrade.textContent = "88/100 (B+)";
+        polyGrade.style.color = "var(--cyan)";
+        polyModeLabel.textContent = "Godot / Unreal Prop Budget";
+        hudStatus.textContent = "OPTIMIZING TOPOLOGY...";
+        hudStatus.style.color = "var(--cyan)";
+      } else {
+        wireColor = "rgba(52, 211, 153, 0.85)";
+        polyTris.style.color = "var(--emerald)";
+        polyGrade.textContent = "100/100 (A)";
+        polyGrade.style.color = "var(--emerald)";
+        polyModeLabel.textContent = "Mobile / Quest Game-Ready";
+        hudStatus.textContent = "100/100 GAME-READY PASS";
+        hudStatus.style.color = "var(--emerald)";
+      }
+    }
+    polySlider.addEventListener("input", updatePolyDemo);
+    updatePolyDemo();
+
+    function draw3D() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!isDragging) rotY += 0.007;
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const cx = canvas.width / 2, cy = canvas.height / 2;
+      const scale = Math.min(canvas.width, canvas.height) * 0.36;
+
+      const proj = currentMesh.verts.map(([x, y, z]) => {
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+        const persp = 3.2 / (3.2 - z2);
+        return [cx + x1 * scale * persp, cy + y2 * scale * persp, z2];
+      });
+
+      ctx.strokeStyle = wireColor;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      for (const [a, b] of currentMesh.edges) {
+        const pa = proj[a], pb = proj[b];
+        if (pa[2] > -0.65 || pb[2] > -0.65) {
+          ctx.moveTo(pa[0], pa[1]);
+          ctx.lineTo(pb[0], pb[1]);
+        }
+      }
+      ctx.stroke();
+      requestAnimationFrame(draw3D);
+    }
+    draw3D();
+
+    // 3. Multi-Object Before/After Image Slider
+    const assetData = {
+      helmet: { before: "assets/helmet_before.png", after: "assets/helmet_after.png", bLabel: "BEFORE: 15,452 tris", aLabel: "AFTER: 3,213 tris (-79%)" },
+      corset: { before: "assets/corset_before.png", after: "assets/corset_after.png", bLabel: "BEFORE: 18,324 tris", aLabel: "AFTER: 3,220 tris (-82% + ORM)" },
+      lantern: { before: "assets/lantern_before.png", after: "assets/lantern_after.png", bLabel: "BEFORE: 5,394 tris (35/100)", aLabel: "AFTER: 1,834 tris (90/100 PASS)" },
+      fish: { before: "assets/fish_before.png", after: "assets/fish_after.png", bLabel: "BEFORE: 3,864 tris (65/100)", aLabel: "AFTER: 3,220 tris (100/100 A)" },
+    };
+    document.querySelectorAll("[data-asset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-asset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const item = assetData[btn.dataset.asset];
+        document.getElementById("beforeImg").src = item.before;
+        document.getElementById("afterImg").src = item.after;
+        document.getElementById("badgeBefore").textContent = item.bLabel;
+        document.getElementById("badgeAfter").textContent = item.aLabel;
+      });
+    });
+
+    const slider = document.getElementById("compareSlider");
+    const afterImg = document.getElementById("afterImg");
+    const divider = document.getElementById("divider");
+    const knob = document.getElementById("knob");
+    slider.addEventListener("input", (e) => {
+      const pct = Number(e.target.value);
+      afterImg.style.clipPath = `inset(0 0 0 ${pct}%)`;
+      divider.style.left = `${pct}%`;
+      knob.style.left = `${pct}%`;
+    });
+
+    // 4. Engine Cheat-Sheet Tabs
+    const engineTips = {
+      godot: "<strong>Godot 4 Preset:</strong> 15,000 tri budget • 2 materials max • Auto <code>-colonly</code> static physics collider + <code>_LOD1/_LOD2</code> • Optional <code>_ORM</code> packed texture • Drag exported <code>.glb</code> straight into <code>res://</code>.",
+      unreal: "<strong>Unreal Engine 5 Preset:</strong> 25,000 tri budget • 3 materials max • Auto <code>UCX_</code>/<code>UBX_</code>/<code>USP_</code>/<code>UCP_</code> colliders + <code>_LOD1/_LOD2</code> • Uncheck 'Auto Generate Collision' on FBX import.",
+      unity: "<strong>Unity Preset:</strong> 15,000 tri budget • 2 materials max • Auto <code>_Collider</code> mesh + <code>_LOD1/_LOD2</code> • Unused animation Actions purged for fast FBX import.",
+      mobile: "<strong>Mobile / Quest Preset:</strong> 3,500 tri budget • 1 material max • 512px GPU-baked PBR + <code>_ORM</code> packing for silky 72–120 FPS standalone VR & mobile.",
+    };
+    document.querySelectorAll("[data-engine]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-engine]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("engineTip").innerHTML = engineTips[btn.dataset.engine];
+      });
+    });
+
+    // 5. Organized Docs Hub Tabs
+    const docTabs = {
+      quickstart: "<p><strong>1. Install:</strong> In Blender 4.0+, open <code>Edit → Preferences → Add-ons → Install...</code> and select your MeshGuard <code>.zip</code> (or paste our <a href='#install' style='color:var(--cyan);'>AI Install URL</a> into Claude/Gemini/Cursor).</p><p style='margin-top:8px;'><strong>2. Open Sidebar:</strong> Press <code>N</code> in the 3D Viewport → click the <strong>MeshGuard</strong> tab → click <strong>Help &amp; Guide</strong> anytime for offline instructions.</p><p style='margin-top:8px;'><strong>3. Activate Pro (Optional):</strong> Paste your Gumroad or CloudCurio license key once to unlock 1-Click Auto-Fix, GPU/ORM Baking, 4 Collider Shapes, LODs &amp; Export.</p>",
+      rules: "<p>MeshGuard audits every asset across <strong>10 deterministic game-readiness rules</strong> (0–100 score, A–F grade): <code>MESH_TRI_BUDGET</code> (-20), <code>MESH_NON_MANIFOLD</code> (-15), <code>MESH_INVERTED_NORMALS</code> (-15), <code>MESH_LOOSE_GEOMETRY</code> (-10), <code>MESH_DEGENERATE_FACES</code> (-5), <code>TRANSFORM_UNAPPLIED</code> (-10), <code>TRANSFORM_PIVOT</code> (-5), <code>UV_MISSING_OR_OVERLAP</code> (-10), <code>MATERIAL_SLOTS</code> (-5), and <code>ENGINE_EXTRAS</code> (-5).</p>",
+      cli: "<p>Run headless quality gates in CI/CD or locally with zero GUI:</p><pre style='margin-top:10px;padding:12px;border-radius:10px;background:rgba(2,6,23,0.9);border:1px solid var(--border);'>uv run meshguard lint asset.glb --profile godot_4 --format markdown\n# Exits 0 on PASS, 1 on FAIL — works in GitHub Actions!</pre>",
+      updates: "<p><strong>Zero-Telemetry Update Pipeline:</strong> Click <strong>Updates</strong> inside Blender's MeshGuard panel anytime to check <a href='updates.json' style='color:var(--cyan);'>updates.json</a> for new patches. <strong>MeshGuard Free</strong> auto-updates via Blender Extensions &amp; GitHub Releases; <strong>MeshGuard Pro</strong> buyers receive automatic patch emails + compiled Windows/macOS/Linux zips via Gumroad &amp; Superhive.</p>",
+    };
+    document.querySelectorAll("[data-doc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-doc]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("docBody").innerHTML = docTabs[btn.dataset.doc];
+      });
+    });
+
+    // 5. Copy AI Prompt Link
+    document.getElementById("copyUrlBtn").addEventListener("click", () => {
+      const text = document.getElementById("aiPrompt").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyUrlBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy AI Prompt Link"; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>
