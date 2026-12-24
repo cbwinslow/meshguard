@@ -1,0 +1,41 @@
+name: MeshGuard 3D Asset Quality Gate
+
+on:
+  pull_request:
+    paths:
+      - "**.glb"
+      - "**.gltf"
+      - "**.fbx"
+      - "**.obj"
+  workflow_dispatch:
+
+jobs:
+  lint-3d-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender (headless)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Set up Python & uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install MeshGuard CLI
+        run: uv sync
+
+      - name: Lint changed 3D assets
+        run: |
+          set -euo pipefail
+          FOUND=0
+          while IFS= read -r -d '' asset; do
+            FOUND=1
+            echo "=== Linting $asset ==="
+            uv run meshguard lint "$asset" --profile godot_4 --format markdown
+          done < <(find assets -type f \( -name "*.glb" -o -name "*.gltf" -o -name "*.fbx" -o -name "*.obj" \) -print0 2>/dev/null || true)
+          if [ "$FOUND" -eq 0 ]; then
+            echo "No 3D assets found under assets/ — skipping."
+          fi

@@ -1,0 +1,45 @@
+# MeshGuard AI Agent Installation Instructions (v0.2.0)
+# URL: https://cbwinslow.github.io/meshguard/install-prompt.txt
+# Purpose: Feed this URL to any AI coding assistant (Claude, Gemini, Cursor, Codex, Antigravity)
+# to automatically install and verify the correct MeshGuard edition for the user's OS & Blender 4.0+.
+
+GOAL:
+Install and verify MeshGuard inside the user's local Blender 4.0+ installation cleanly and safely.
+
+STEP 1 — DETECT ENVIRONMENT & EDITION:
+1. Check OS (Linux, macOS, or Windows) and locate Blender 4.0+ (`blender --version`).
+   - If Blender 4.0+ is not installed, guide the user to install Blender 4.0+ from https://www.blender.org/download/ first.
+2. Ask the user (or check their Downloads folder) whether they want:
+   - **MeshGuard Free (MIT Open-Source Linter):** Free download from https://github.com/cbwinslow/meshguard/releases/latest/download/meshguard_free-0.2.0.zip
+   - **MeshGuard Pro (Paid Commercial Add-on):** User supplies the path to their purchased `meshguard_pro-0.2.0.zip` file (from Superhive, Gumroad, or itch.io).
+
+STEP 2 — LOCATE BLENDER 4.0+ ADD-ONS DIRECTORY:
+- Linux:   ~/.config/blender/<4.x>/scripts/addons/
+- macOS:   ~/Library/Application Support/Blender/<4.x>/scripts/addons/
+- Windows: %APPDATA%\Blender Foundation\Blender\<4.x>\scripts\addons\
+(Pick the highest installed 4.x / 5.x version folder, creating `scripts/addons` if needed.)
+
+STEP 3 — EXTRACT & ENABLE HEADLESSLY:
+1. If installing MeshGuard Free:
+   - Download `meshguard_free-0.2.0.zip` from the GitHub Release URL above.
+   - Extract the zip into the Blender `scripts/addons/` directory so `scripts/addons/meshguard_free/__init__.py` exists.
+   - Enable it headlessly:
+     `blender --background --python-expr "import bpy; bpy.ops.preferences.addon_enable(module='meshguard_free'); bpy.ops.wm.save_userpref()"`
+2. If installing MeshGuard Pro:
+   - Verify the user's purchased `meshguard_pro-0.2.0.zip` exists locally.
+   - Extract it into `scripts/addons/` so `scripts/addons/meshguard_pro/__init__.py` exists.
+   - Enable it headlessly:
+     `blender --background --python-expr "import bpy; bpy.ops.preferences.addon_enable(module='meshguard_pro'); bpy.ops.wm.save_userpref()"`
+
+STEP 4 — VERIFY INSTALLATION:
+Run:
+  `blender --background --python-expr "import bpy; print('MeshGuard Free:', 'meshguard_free' in bpy.context.preferences.addons, 'MeshGuard Pro:', 'meshguard_pro' in bpy.context.preferences.addons)"`
+Confirm the requested edition prints `True`.
+
+STEP 5 — OPTIONAL CLI INSTALL (FOR CI/CD & TERMINAL LINTING):
+If the user also wants the `meshguard lint` command-line tool:
+  `git clone https://github.com/cbwinslow/meshguard.git && cd meshguard && uv sync`
+  `uv run meshguard lint path/to/model.glb --profile godot_4`
+
+STEP 6 — TELL THE USER HOW TO OPEN IT:
+Open Blender -> press `N` in the 3D Viewport -> click the **MeshGuard** tab -> click **Help & Guide** for the built-in 4-step Quick-Start!
